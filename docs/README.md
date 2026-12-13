@@ -22,6 +22,10 @@ Mulai dari [AGENTS.md](../AGENTS.md). Baca bagian yang berhubungan dengan tugas 
 
 [Aturan dan kontrak Inventaris](rules/inventory.md) mencakup akses gudang, stok, transaksi, koreksi, serta laporan.
 
+## Keuangan
+
+[Rencana modul Keuangan](finance-plan.md) mencatat rancangan RKA, pencairan, penerimaan, kas dan bank, tahapan pengembangan, serta keputusan yang menunggu konfirmasi.
+
 ## Operasional
 
 [Skrip dan operasional](../scripts/README.md) memuat prosedur backup, pemulihan, penyimpanan, OCR, dan rilis. Untuk skema akhir buka [SQL bootstrap](../sitou_schema_v3.sql), dan untuk upgrade buka [panduan migration](../database/migrations/README.md).
