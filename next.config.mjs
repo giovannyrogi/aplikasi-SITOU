@@ -1,6 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+  // Let Node load ExcelJS without bundling unzipper's optional S3 adapter.
+  serverExternalPackages: ["exceljs"],
   // A 10 MiB PDF plus multipart boundaries must reach the bounded upload parser intact.
   experimental: {
     proxyClientMaxBodySize: 11 * 1024 * 1024,

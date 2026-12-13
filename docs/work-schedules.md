@@ -142,7 +142,7 @@ Nilai di atas hanya contoh kontrak, tidak diisi otomatis pada form. Edit menamba
 
 Receipt memakai operasi **shift-group.save**, terikat pelaku, organisasi, requestKey dan hash payload. Lock organisasi existing menserialkan penetapan/perubahan kelompok. Group, pola, shift, revisi, anggota, receipt dan audit berada dalam satu transaksi. Kegagalan salah satunya membatalkan seluruh perubahan. Konflik versi, histori atau payload key berbeda menghasilkan 409. Kalender di luar organisasi/tidak aktif ditolak. Akses organisasi lain serta role/grant yang tidak sesuai tetap ditolak server.
 
-GET /api/work-schedule-templates tetap mengembalikan kontrak lama secara default, termasuk pola pilihan shift. Query opsional **standalone=true** mengecualikan pola milik kelompok, termasuk arsipnya, untuk daftar jadwal mandiri dashboard. Tidak mengubah respons default konsumen existing. Endpoint templates dan groups tetap berbeda untuk menghindari identitas ID kelompok disalahartikan sebagai patternId.
+GET /api/work-schedule-templates tetap mengembalikan kontrak lama bila parameter jenis tidak dikirim. Query opsional **standalone=true** mengecualikan pola milik kelompok, termasuk arsipnya. Dashboard memakai **workType=all** secara bawaan. Hasil gabungan mencakup pola mandiri dan kelompok shift, dengan pencarian, status, urutan nama dan pagination pada satu daftar. Nilai **fixed** dan **shift** menyaring jenis. Gunakan pasangan jenis dan ID sebagai identitas baris. Aksi penyimpanan dan penghapusan mengikuti endpoint masing-masing jenis.
 
 ### Hapus permanen jadwal kerja
 
@@ -252,7 +252,7 @@ Dropdown Status jadwal menggantikan Jadwal hari ini: Semua Pegawai (default), Su
 
 ### Tampilan jadwal pada daftar Pegawai
 
-Kolom Jadwal saat ini dan kartu mobile memakai EmployeeScheduleSummary. Jadwal aktif menampilkan nama langsung tanpa awalan Jadwal berlaku. Jika belum aktif tetapi ada penetapan mendatang, tampilkan nama jadwal terdekat, chip Belum mulai dan tanggal Mulai dalam format D MMM YYYY. Jika tidak ada penetapan aktif/mendatang yang tidak dibatalkan, tampilkan Belum diatur. Nama panjang membungkus; informasi tidak bergantung pada warna saja. Tampilan menggunakan assignments dan today organisasi existing, tanpa perubahan resolver/API/histori.
+Kolom Jadwal saat ini dan kartu mobile memakai EmployeeScheduleSummary. Tampilkan penetapan aktif dan penetapan mendatang terdekat beserta tanggal mulai. GET /api/work-schedules juga mengirim `nextAdjustment` berupa tanggal dan jam perubahan harian terdekat mulai dari hari ini menurut zona waktu organisasi. Pada hari berlaku, tampilkan jam perubahan dengan label Perubahan hari ini serta nama jadwal rutin. Perubahan mendatang mencantumkan tanggalnya. Bila semua sumber kosong, tampilkan Belum diatur. Nama panjang boleh membungkus.
 
 ### Pilihan yang sudah digunakan pada Tambah jam kerja
 

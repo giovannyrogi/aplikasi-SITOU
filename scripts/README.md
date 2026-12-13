@@ -150,6 +150,12 @@ Kedua proses `sitou` dan `sitou-file-cleanup-worker` harus berstatus `online`. W
 - Sebelum deployment, simpan commit/build sebelumnya serta backup database/file privat sesuai prosedur backup yang berlaku. Setelah `git pull --ff-only`, jalankan `npm ci`, `npm run lint`, `node --test tests/*.test.mjs`, `npm run build`, dan `npm audit --omit=dev`; kemudian `pm2 reload ecosystem.config.js --update-env`. Periksa status seluruh proses yang dikonfigurasi, login, dashboard, file privat dan log. Jangan memakai isi folder node_modules Windows pada VPS Linux.
 - Pemulihan aplikasi memakai commit sebelumnya, instalasi lockfile yang cocok, build ulang dan reload. Karena rilis dependensi ini tidak mengubah schema, jangan mengembalikan database produksi hanya untuk memulihkan build aplikasi. Perhatikan bahwa versi sebelumnya masih mempunyai kerentanan dan pemulihan tersebut hanya langkah darurat sementara.
 
+#### Perbaikan dependensi Excel dan PDF (13 Desember 2026)
+
+- `jspdf` dan `jspdf-autotable` dihapus karena tidak digunakan. Dependensi turunan DOMPurify ikut keluar dari lockfile. ExcelJS tetap 4.4.0 dengan `unzipper` 0.12.5 dan `glob` 14.0.6 khusus rantai `archiver-utils` di bawah ExcelJS.
+- Next.js memuat ExcelJS langsung melalui Node.js karena paket `unzipper` memiliki konektor S3 opsional. Terapkan `next.config.mjs`, `package.json`, dan `package-lock.json` bersama. Periksa `npm ls exceljs unzipper glob --all --omit=dev` pada instalasi hasil `npm ci`.
+- Untuk QA Excel, unduh template Pegawai, jalankan pratinjau impor dengan file sintetis, lalu buka ekspor Pegawai dan Rekap Absensi. Periksa isi, tanggal, dan NIP yang diawali nol. Gunakan database uji untuk menguji penyimpanan hasil impor.
+
 ### 5. Nginx
 
 Konfigurasi Nginx dikelola pada server. Terapkan ketentuan berikut pada konfigurasi situs SITOU (contoh file nginx-sitou.conf.example tidak tersedia dalam checkout ini):

@@ -64,9 +64,19 @@ function HoursList({ sessions }) {
   );
 }
 
-function ReviewField({ label, children }) {
+function ReviewField({ label, children, highlighted = false }) {
   return (
-    <Box sx={{ minWidth: 0 }}>
+    <Box
+      sx={{
+        minWidth: 0,
+        p: 1.25,
+        border: 1,
+        borderColor: highlighted ? "info.light" : "divider",
+        borderRadius: 2,
+        bgcolor: "background.paper",
+        overflowWrap: "anywhere",
+      }}
+    >
       <FontStyle component="dt" fontSize={13} color="text.secondary">
         {label}
       </FontStyle>
@@ -96,7 +106,7 @@ export default function DailyAdjustmentReview({ review, page, pageSize }) {
         display: "grid",
         gap: 2,
         mt: 2.5,
-        p: 2,
+        p: { xs: 1.25, sm: 2 },
         minWidth: 0,
         border: `1px solid ${theme.ui.panelBorderSubtle}`,
         borderRadius: 2,
@@ -137,6 +147,9 @@ export default function DailyAdjustmentReview({ review, page, pageSize }) {
           )}
         </ReviewField>
       </Box>
+      <Box component="dl" sx={{ m: 0 }}>
+        <ReviewField label="Alasan perubahan">{input.reason}</ReviewField>
+      </Box>
       {!adding && existingCount > 0 && (
         <AppNotice
           tone="warning"
@@ -149,6 +162,9 @@ export default function DailyAdjustmentReview({ review, page, pageSize }) {
         aria-label="Jam kerja"
         sx={{ pt: 1.5, borderTop: 1, borderColor: "divider", minWidth: 0 }}
       >
+        <FontStyle component="h3" fontSize={15} fontWeight={700} sx={{ mb: 1.25 }}>
+          Rincian perubahan
+        </FontStyle>
         {periods.length === 0 && (
           <FontStyle fontSize={14} color="text.secondary">
             Tidak ada perubahan jam kerja.
@@ -161,7 +177,7 @@ export default function DailyAdjustmentReview({ review, page, pageSize }) {
             key: `${row.employeeId}:${row.date}`,
             label: (
               <Box sx={{ minWidth: 0 }}>
-                <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 1 }}>
+                <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 0.75 }}>
                   <FontStyle fontSize={14} fontWeight={600}>
                     {periodLabel(row.date, row.until)}
                   </FontStyle>
@@ -180,7 +196,7 @@ export default function DailyAdjustmentReview({ review, page, pageSize }) {
                   component="dl"
                   sx={{
                     display: "grid",
-                    gap: 2,
+                    gap: 1,
                     m: 0,
                     gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "repeat(2, minmax(0, 1fr))" },
                   }}
@@ -188,12 +204,12 @@ export default function DailyAdjustmentReview({ review, page, pageSize }) {
                   <ReviewField label="Jam kerja yang berlaku">
                     <HoursList sessions={row.before} />
                   </ReviewField>
-                  <ReviewField label={adding ? "Jam kerja tambahan" : "Jam kerja pengganti"}>
+                  <ReviewField
+                    highlighted
+                    label={adding ? "Jam kerja tambahan" : "Jam kerja pengganti"}
+                  >
                     <HoursList sessions={row.change} />
                   </ReviewField>
-                </Box>
-                <Box component="dl" sx={{ m: 0, pt: 1.5, borderTop: 1, borderColor: "divider" }}>
-                  <ReviewField label="Alasan perubahan">{input.reason}</ReviewField>
                 </Box>
               </Box>
             ),

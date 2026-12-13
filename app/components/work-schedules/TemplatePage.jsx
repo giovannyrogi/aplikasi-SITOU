@@ -37,19 +37,14 @@ export default function TemplatePage() {
   const user = useAuthenticatedUser();
   const platform = user.role_code === "superadmin";
   const manage = hrisLevel(user, "work-shifts") === "manage";
-  const [activeType, setActiveType] = useState("fixed");
-  const list = useDataList(
-    activeType === "shift" ? "/api/work-schedule-groups" : "/api/work-schedule-templates",
-    {
-      requiredFilter: "organizationId",
-      initialFilters: platform
-        ? { standalone: "true" }
-        : { organizationId: String(user.organization_id), standalone: "true" },
-    },
-  );
+  const list = useDataList("/api/work-schedule-templates", {
+    requiredFilter: "organizationId",
+    initialFilters: platform
+      ? { workType: "all" }
+      : { organizationId: String(user.organization_id), workType: "all" },
+  });
   const changeType = (type) => {
-    setActiveType(type);
-    list.updateFilters({ ...list.filters, standalone: type === "fixed" ? "true" : undefined });
+    list.updateFilters({ ...list.filters, workType: type });
   };
   const org = list.filters.organizationId;
   const [editor, setEditor] = useState(null);
@@ -244,7 +239,7 @@ export default function TemplatePage() {
         onReset={() => {
           list.setSearch("");
           list.setStatus("all");
-          changeType("fixed");
+          changeType("all");
         }}
         search={list.search}
         onSearchChange={list.setSearch}
@@ -277,9 +272,10 @@ export default function TemplatePage() {
             control: (
               <AsyncSelect
                 aria-label="Jenis jam kerja"
-                value={activeType}
+                value={list.filters.workType}
                 onChange={changeType}
                 options={[
+                  { value: "all", label: "Semua jenis jam kerja" },
                   { value: "fixed", label: "Jam kerja tetap" },
                   { value: "shift", label: "Kerja shift" },
                 ]}
@@ -290,7 +286,11 @@ export default function TemplatePage() {
       />
       <DataPanel title="Pilihan jadwal kerja">
         <ResponsiveRecordView
-          data={list.data}
+          data={list.data.map((item) => ({
+            ...item,
+            catalogKey: `${item.kind || "fixed"}:${item.id}`,
+          }))}
+          rowKey="catalogKey"
           loading={list.loading}
           error={list.error}
           onRetry={list.refresh}
@@ -299,6 +299,11 @@ export default function TemplatePage() {
           emptyDescription={org ? "Belum ada jadwal kerja." : "Pilih organisasi."}
           columns={[
             { title: "Nama jadwal", dataIndex: "name" },
+            {
+              title: "Jenis jam kerja",
+              key: "workType",
+              render: (_, x) => (x.kind === "shift" ? "Kerja shift" : "Jam kerja tetap"),
+            },
             { title: "Pola jadwal", render: (_, x) => description(x) },
             {
               title: "Status",

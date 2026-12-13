@@ -146,6 +146,7 @@ export function WorkScheduleFields({
   organizationId,
   prefix = ["workSchedule"],
   optional = false,
+  assignmentPreview = false,
   joinedDate,
   allowEndDate = true,
 }) {
@@ -207,8 +208,13 @@ export function WorkScheduleFields({
           allowClear={optional}
           onSearch={options.onSearch}
           loading={options.loading}
-          disabled={!(optional && chosen) && (options.loading || Boolean(options.error) || noSchedules)}
-          options={options.patterns.map((schedule) => ({ value: schedule.id, label: schedule.name }))}
+          disabled={
+            !(optional && chosen) && (options.loading || Boolean(options.error) || noSchedules)
+          }
+          options={options.patterns.map((schedule) => ({
+            value: schedule.id,
+            label: schedule.name,
+          }))}
           placeholder={options.loading ? "Memuat jadwal kerja..." : "Pilih jadwal kerja"}
         />
       </Form.Item>
@@ -228,8 +234,34 @@ export function WorkScheduleFields({
         />
       )}
       {pattern?.days && (
-        <Box sx={{ display: "grid", gap: 1.5, minWidth: 0 }}>
-          <FontStyle fontWeight={600}>Pratinjau jadwal</FontStyle>
+        <Box
+          component={assignmentPreview ? "section" : "div"}
+          sx={(theme) => ({
+            display: "grid",
+            gap: 1.5,
+            minWidth: 0,
+            overflowWrap: "anywhere",
+            ...(assignmentPreview && {
+              p: { xs: 1.5, sm: 2 },
+              border: 1,
+              borderColor: "divider",
+              borderRadius: 2.5,
+              bgcolor: theme.ui.panelSubtleBg,
+            }),
+          })}
+        >
+          <Box>
+            <FontStyle component="h3" fontSize={15} fontWeight={700}>
+              Pratinjau jadwal
+            </FontStyle>
+            {assignmentPreview && (
+              <FontStyle fontSize={13} color="text.secondary" sx={{ mt: 0.5 }}>
+                {[source.name, from && `Mulai ${dayjs(from).format("D MMM YYYY")}`]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </FontStyle>
+            )}
+          </Box>
           <ScheduleSummary
             days={pattern.days}
             patternType={pattern.pattern_type}

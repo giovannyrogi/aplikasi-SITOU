@@ -681,7 +681,7 @@ export default function AttendanceEventMap({
         name={name}
         photo={photo}
       />
-      <IndicatorFacts events={events} rowIndicators={summaryIndicators} rowMetrics={rowMetrics} />
+      <IndicatorFacts events={[event]} rowIndicators={[]} rowMetrics={rowMetrics} />
     </Box>
   );
 }

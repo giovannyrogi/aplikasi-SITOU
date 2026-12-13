@@ -6,6 +6,9 @@ import AppModal from "@/app/components/modals/AppModal";
 import ConfirmDialog from "@/app/components/actions/ConfirmDialog";
 import FormSettingSwitch from "@/app/components/forms/FormSettingSwitch";
 import AppNotice from "@/app/components/data-display/AppNotice";
+import AppCollapse from "@/app/components/data-display/AppCollapse";
+import CompactInfoChip from "@/app/components/chips/CompactInfoChip";
+import FontStyle from "@/app/components/font-style/FontStyle";
 import { ORGANIZATION_MODULES, SELFIE_CHECK_MODULE } from "@/lib/access/organizationModules.mjs";
 import { useLoadingBackdrop } from "@/app/components/loading/LoadingBackdropProvider";
 import useFormModalClose from "@/app/hooks/useFormModalClose";
@@ -13,16 +16,18 @@ import { readApiResponse, applyApiFieldErrors } from "@/lib/api/clientError";
 
 const featureDescriptions = {
   inventory: {
-    on: "Akun yang diberi akses dapat mengelola gudang, persediaan, dan transaksi.",
-    off: "Akses inventaris ditutup. Data gudang dan transaksi tetap tersimpan.",
+    summary: "Kelola gudang, persediaan, dan transaksi.",
+    on: "Akun yang diberi akses dapat menggunakan Inventaris.",
+    off: "Akses Inventaris ditutup. Data tetap tersimpan.",
   },
   attendance: {
-    on: "HRD dapat mengelola jadwal kerja, kalender libur, dan titik absen sesuai hak akses.",
-    off: "Akses fitur absensi ditutup. Data dan hak akses tetap tersimpan.",
+    summary: "Kelola jadwal kerja, kalender libur, dan titik absen.",
+    on: "Akun yang diberi akses dapat menggunakan Absensi.",
+    off: "Akses Absensi ditutup. Data dan hak akses tetap tersimpan.",
   },
   [SELFIE_CHECK_MODULE]: {
-    on: "Saat absen di HP, kamera memandu posisi wajah dan memeriksa kejelasan foto.",
-    off: "Pegawai tetap mengambil selfie dengan kamera seperti biasa.",
+    on: "Sistem mendeteksi posisi wajah dan memeriksa kejelasan foto saat absen.",
+    off: "Fitur Deteksi wajah tidak aktif. Pegawai tetap mengambil foto saat absen.",
   },
 };
 
@@ -34,7 +39,7 @@ export default function OrganizationModulesModal({ organization, onClose, onSave
   const [saving, setSaving] = useState(false);
   const [pending, setPending] = useState(null);
   const { runWithLoadingBackdrop } = useLoadingBackdrop();
-  const attendanceEnabled = Form.useWatch("attendance", form);
+  const featureValues = Form.useWatch([], form);
   const dirtyRef = useRef(false);
   const close = useFormModalClose(form, onClose, () => dirtyRef.current);
   const callbacks = useRef({ onError, onSaved });
@@ -153,7 +158,9 @@ export default function OrganizationModulesModal({ organization, onClose, onSave
           onFinish={(values) => {
             if (!modules) return;
             const changes = ORGANIZATION_MODULES.filter(
-              (item) => Boolean(values[item.code]) !== modules[item.code].is_enabled,
+              (item) =>
+                (!item.parent || values[item.parent]) &&
+                Boolean(values[item.code]) !== modules[item.code].is_enabled,
             ).map((item) => ({
               moduleCode: item.code,
               isEnabled: Boolean(values[item.code]),
@@ -172,42 +179,115 @@ export default function OrganizationModulesModal({ organization, onClose, onSave
             else void save(changes);
           }}
         >
-          <Box
-            sx={{ display: "grid", gap: { xs: 1.5, sm: 2 }, "& .form-setting-switch": { py: 0 } }}
-          >
-            {modules &&
-              ORGANIZATION_MODULES.map((item) => {
-                const locked = item.parent === "attendance" && !attendanceEnabled;
-                const descriptions = featureDescriptions[item.code];
-                const title = "Fitur " + item.label;
-                const offNotice = {
-                  title: title + " nonaktif",
-                  description: locked
-                    ? "Aktifkan fitur Absensi untuk menggunakan deteksi wajah."
-                    : descriptions.off,
-                  tone: "warning",
-                };
-
-                return (
-                  <FormSettingSwitch
-                    key={item.code}
-                    name={item.code}
-                    title={title}
-                    notice={{
-                      on: locked
-                        ? offNotice
-                        : { title: title + " aktif", description: descriptions.on },
-                      off: offNotice,
-                    }}
-                    noticeProps={{ descriptionAlign: "left" }}
-                    disabled={locked}
-                    formItemProps={
-                      locked ? { getValueProps: () => ({ checked: false }) } : undefined
-                    }
-                  />
-                );
+          {modules && (
+            <Box
+              sx={(theme) => ({
+                "& .organization-feature-header": {
+                  alignItems: "center",
+                  backgroundColor: theme.palette.background.paper,
+                  "&:hover": { backgroundColor: theme.status.info.background },
+                  "&:focus-visible": {
+                    outline: "2px solid " + theme.status.info.main,
+                    outlineOffset: -2,
+                  },
+                },
+                "& .organization-feature-chevron": {
+                  color: theme.status.info.text,
+                  alignSelf: "center",
+                },
               })}
-          </Box>
+            >
+              <AppCollapse
+                expandIconPlacement="end"
+                classNames={{
+                  header: "organization-feature-header",
+                  icon: "organization-feature-chevron",
+                }}
+                styles={{ body: { padding: 0 } }}
+                items={ORGANIZATION_MODULES.filter(({ parent }) => !parent).map((item) => {
+                  const enabled = Boolean(featureValues?.[item.code]);
+                  const descriptions = featureDescriptions[item.code];
+                  const children = ORGANIZATION_MODULES.filter(
+                    ({ parent }) => parent === item.code,
+                  );
+                  return {
+                    key: item.code,
+                    forceRender: true,
+                    label: (
+                      <Box
+                        component="span"
+                        sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 1.25 }}
+                      >
+                        <Box
+                          component="span"
+                          sx={{ display: "grid", flex: "1 1 164px", minWidth: 0 }}
+                        >
+                          <FontStyle component="span" fontSize={15} fontWeight={700}>
+                            {item.label}
+                          </FontStyle>
+                          <FontStyle component="span" fontSize={12.5} color="text.secondary">
+                            {descriptions.summary}
+                          </FontStyle>
+                        </Box>
+                        <CompactInfoChip
+                          component="span"
+                          label={enabled ? "Aktif" : "Nonaktif"}
+                          tone={enabled ? "success" : "neutral"}
+                        />
+                      </Box>
+                    ),
+                    children: (
+                      <Box
+                        sx={(theme) => ({
+                          bgcolor: "background.paper",
+                          px: { xs: 1.5, sm: 2 },
+                          "& .form-setting-switch [data-sitou-font][id]": {
+                            textAlign: { xs: "left", sm: "justify" },
+                          },
+                          "& .ant-switch-checked:not(.ant-switch-disabled)": {
+                            backgroundColor: theme.status.success.main,
+                          },
+                          "& .ant-switch-checked:not(.ant-switch-disabled):hover": {
+                            backgroundColor: theme.status.success.text,
+                          },
+                        })}
+                      >
+                        <FormSettingSwitch
+                          name={item.code}
+                          title={"Akses " + item.label}
+                          description={enabled ? descriptions.on : descriptions.off}
+                        />
+                        {children.map(({ code, label }) => (
+                          <Box key={code} sx={{ borderTop: 1, borderColor: "divider" }}>
+                            <FormSettingSwitch
+                              name={code}
+                              title={label}
+                              description={
+                                featureDescriptions[code][
+                                  enabled && featureValues?.[code] ? "on" : "off"
+                                ]
+                              }
+                              disabled={!enabled}
+                              disabledReason={
+                                "Fitur " +
+                                label +
+                                " tidak aktif. Aktifkan " +
+                                item.label +
+                                " terlebih dahulu."
+                              }
+                              formItemProps={
+                                !enabled ? { getValueProps: () => ({ checked: false }) } : undefined
+                              }
+                            />
+                          </Box>
+                        ))}
+                      </Box>
+                    ),
+                  };
+                })}
+              />
+            </Box>
+          )}
         </Form>
       </AppModal>
       <ConfirmDialog

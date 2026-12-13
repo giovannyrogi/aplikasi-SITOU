@@ -165,6 +165,7 @@ export default function WorkSchedulePage({ employeeId, presetOrganizationId }) {
   const scheduleSummary = (person) => (
     <EmployeeScheduleSummary
       assignments={person.assignments}
+      adjustment={person.nextAdjustment}
       today={opts.today}
       error={opts.error}
     />
@@ -557,6 +558,7 @@ export default function WorkSchedulePage({ employeeId, presetOrganizationId }) {
               organizationId={org}
               prefix={[]}
               allowEndDate={false}
+              assignmentPreview
               joinedDate={targets
                 .map((t) => t.joined_date)
                 .sort()
