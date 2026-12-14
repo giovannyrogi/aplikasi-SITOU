@@ -7,6 +7,8 @@ Bagian terkait
 
 ## Sumber kebenaran data
 
+- Migration 092 menyiapkan master No Akun, Rekening Bank, dan RKA per organisasi. Relasi, siklus revisi, serta batas tahap implementasi dijelaskan pada [fondasi database Keuangan](../finance-plan.md#fondasi-database-data-master-keuangan).
+
 - Peta workflow cuti mobile: leave_types → leave_requests → leave_request_attachments/leave_decisions; saldo tetap leave_entitlements/leave_balance_transactions. Migration 090 menambah metadata template/petunjuk, snapshot ketentuan/jadwal, metadata perbaikan, is_current lampiran serta leave_request_operations untuk receipt; tabel absensi/jadwal tidak ditumpangi. Migration 091 menambah FK komposit template historis agar constraint dan pemeliharaan storage melindungi formulir yang masih digunakan. Tidak ada tabel pengajuan mobile duplikat dan histori legacy tetap utuh.
 
 - Checkpoint `employee_onboarding_drafts.current_step` menerima 0–4 untuk lima langkah onboarding sampai Jadwal kerja. Migration 089 memperluas constraint tanpa mengubah payload, versi atau checkpoint draft lama.

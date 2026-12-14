@@ -117,7 +117,7 @@ bebas tetap teks agar penanda penting tidak tenggelam dalam terlalu banyak chip.
 
 - Pengembalian adalah penerimaan fisik barang dari penyaluran sebelumnya. Label Transaksi penyaluran sebelumnya menggantikan Barang keluar asal; aksi RelatedRecordAction dengan tombol Lihat detail transaksi yang menonjol membuka AppModal berisi tanggal, tujuan lokasi/unit, penerima, serta barang/jumlah penyaluran tanpa mengubah isian.
 
-- Tanggal barang diterima kembali wajib, default hari ini dari database/zona organisasi. Tidak mengambil tanggal penyaluran sebagai tanggal kembali. Tanggal sebelumnya tetap memerlukan alasan input terlambat; batas 30 hari, larangan masa depan, serta larangan tanggal sebelum penyaluran dipertahankan.
+- Tanggal barang diterima kembali wajib, default hari ini dari database/zona organisasi. Tidak mengambil tanggal penyaluran sebagai tanggal kembali. Tanggal sebelumnya tetap memerlukan alasan input terlambat; tanggal dapat dipilih hingga hari ini dan harus pada atau setelah tanggal penyaluran.
 
 - Semua barang dari penyaluran tampil otomatis pada tahap Barang, tanpa tambah/ganti/hapus produk. Jumlah awal berisi sisa maksimal yang masih dapat dikembalikan dari server; pengguna dapat mengurangi atau mengisi 0 untuk barang yang tidak kembali. Tampilkan jumlah disalurkan, sudah kembali, dan maksimal tersisa dari server. Barang nonaktif/seluruhnya kembali tetap terlihat dengan input terkunci dan petunjuk.
 
@@ -145,7 +145,7 @@ bebas tetap teks agar penanda penting tidak tenggelam dalam terlalu banyak chip.
 
 ### Field administratif Transaksi Barang
 
-- transactionFieldPolicy.mjs adalah sumber bersama form/backend untuk kewajiban alasan terlambat dan metadata nomor dokumen. Stok awal tidak meminta alasan keterlambatan, meskipun tanggal acuannya sebelum hari ini. Barang masuk, keluar, pengembalian dan stok opname bertanggal sebelumnya tetap wajib alasan minimal 10 karakter. Batas 30 hari, larangan masa depan dan audit tidak berubah.
+- transactionFieldPolicy.mjs adalah sumber bersama form/backend untuk kewajiban alasan terlambat dan metadata nomor dokumen. Stok awal tidak meminta alasan keterlambatan, meskipun tanggal acuannya sebelum hari ini. Barang masuk, keluar, pengembalian dan stok opname bertanggal sebelumnya tetap wajib alasan minimal 10 karakter. Tanggal transaksi dapat dipilih hingga hari ini menurut zona waktu organisasi, termasuk tanggal pada bulan atau tahun sebelumnya. Validasi urutan transaksi, saldo historis, dan audit tetap berlaku.
 
 - Input nomor dokumen hanya untuk Barang masuk (Nomor dokumen penerimaan, opsional) serta Barang keluar (Nomor memo/permintaan, opsional). Stok awal, pengembalian, stok opname tidak menawarkan input nomor referensi baru. Kontrak referenceNo dipertahankan; nilai draft/dokumen lama tidak dihapus karena field disembunyikan, ditampilkan sebagai informasi tersimpan. Nomor penyaluran asal tidak disalin menjadi nomor pengembalian baru.
 
@@ -549,9 +549,9 @@ Stok Awal adalah persediaan sebelum pencatatan operasional, sekali per barang–
 
 Barang Masuk boleh menjadi transaksi pertama, dimulai dari nol tanpa membuat dokumen stok awal nol. Sebelum riwayat tersedia, stok ditampilkan **Belum ada transaksi**. Setelah riwayat dimulai, saldo nol ditampilkan **Habis**. Barang Keluar dan Stok Opname memerlukan riwayat; tanggal pembuatan master tidak membatasi tanggal penerimaan.
 
-Stok awal memakai tanggal acuan stok sebelum pencatatan dimulai. Tanggal sebelumnya tidak memerlukan alasan keterlambatan; batas tanggal 30 hari dan larangan masa depan tetap berlaku. Nomor referensi tidak ditawarkan pada input stok awal baru; nilai lama tetap dipertahankan.
+Stok awal memakai tanggal acuan stok sebelum pencatatan dimulai. Tanggal sebelumnya tidak memerlukan alasan keterlambatan; tanggal acuan dapat dipilih hingga hari ini. Nomor referensi tidak ditawarkan pada input stok awal baru; nilai lama tetap dipertahankan.
 
-Penerimaan terlambat tetap Barang Masuk, memakai tanggal penerimaan sebenarnya, maksimal 30 hari sebelumnya dan alasan minimal 10 karakter. Tanggal dari zona organisasi/database, bukan jam browser. Jika mendahului stok awal manual, pengguna berizin meninjau tanggal/jumlah stok awal yang benar; tidak mengubah tanggal kejadian agar lolos.
+Penerimaan terlambat tetap Barang Masuk, memakai tanggal penerimaan sebenarnya, dengan alasan minimal 10 karakter jika dicatat setelah tanggal penerimaan. Tanggal dari zona organisasi/database, bukan jam browser. Jika mendahului stok awal manual, pengguna berizin meninjau tanggal/jumlah stok awal yang benar; tidak mengubah tanggal kejadian agar lolos.
 
 ### Koreksi dan izin
 

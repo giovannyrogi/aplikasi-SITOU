@@ -157,6 +157,8 @@ Kontrol berikut berlaku pada batas klien/API. Aturan khusus OS/perangkat dikelol
 
 ## Role, fitur dan hak akses
 
+- Izin Keuangan mengikuti [kontrak No Akun](../finance-plan.md#no-akun), termasuk aktivasi oleh Admin SITOU dan pemberian izin oleh Admin SITOU atau HRD yang berwenang.
+
 Sumber aturan aktif untuk bidang ini. Gunakan [indeks](../README.md) untuk memilih section dan kontrak terkait. Path teknis tanpa tautan relatif terhadap root repositori.
 
 ### Role dan permission
@@ -206,6 +208,8 @@ Semua aksi diperiksa di backend. Menyembunyikan tombol di frontend bukan kontrol
 ### Penyatuan fitur dan delegasi akun Pegawai
 
 - Satu blok per fitur HRIS/Inventaris di OrganizationAccountForm. Pilihan HRIS hanya untuk actor Superadmin/admin HRD penuh dan target HRD. Role Pegawai tidak menerima administrasi HRIS. Identitas role/admin tetap terpisah dari izin operasional.
+- Admin SITOU mengaktifkan modul dan fitur organisasi, dapat memberi atau mencabut paket lintas organisasi, dan dapat mengelola fitur aktif pada organisasi yang dipilih. HRD dengan kewenangan akses fitur dapat mendelegasikan paket sesuai cakupannya. Paket dengan cakupan seluruh organisasi hanya dapat diubah oleh Admin SITOU atau HRD berizin untuk seluruh lokasi. Izin kelola fitur tidak memberikan izin delegasi.
+- Modul baru mengikuti katalog paket yang sama. Tentukan modul induk, cakupan paket (`organization` atau `warehouse`), pilihan paket yang saling eksklusif bila perlu, dan izin eksplisit per menu. Jika izin bergantung pada fitur yang dapat diaktifkan tersendiri, daftarkan `required_module_code`. Paket versi lama tetap memakai daftar izin yang telah disetujui. Daftarkan menu, tampilkan paket di editor akun, dan periksa izin efektif pada API. Pencabutan tetap tersedia saat fitur dinonaktifkan.
 - Dua kewenangan eksplisit: Kelola akun Pegawai (CRUD/status/profil/reset password tanpa perubahan fitur) dan Kelola akun Pegawai & akses fitur (ditambah delegasi non-HRIS). Delegator tidak wajib menggunakan Inventaris; tetap mengikuti modul aktif, organisasi dan cakupan lokasi/gudang. Tidak dapat mengelola HRD/Pimpinan/diri, memberi HRIS, atau menaikkan kewenangannya sendiri.
 - Daftar dan pencarian Akun Organisasi hanya menampilkan akun selain akun yang sedang login; filter ini diterapkan di query data dan total, bukan hanya UI. Detail, edit, serta reset password akun sendiri melalui endpoint Akun Organisasi ditolak di service. Akun sendiri dikelola melalui Profil; Superadmin lain tetap dapat mengelola akun tersebut sesuai kewenangannya.
 - Omission mempertahankan kewenangan/grant, none/array kosong mencabut eksplisit. Backend menerima grant identik pada koreksi akun tanpa hak delegasi; perubahan grant tetap ditolak. Pencabutan berlaku pada request berikutnya dan audit/version/rollback tetap wajib.

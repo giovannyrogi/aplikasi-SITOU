@@ -9,12 +9,26 @@ import AppNotice from "@/app/components/data-display/AppNotice";
 import AppCollapse from "@/app/components/data-display/AppCollapse";
 import CompactInfoChip from "@/app/components/chips/CompactInfoChip";
 import FontStyle from "@/app/components/font-style/FontStyle";
-import { ORGANIZATION_MODULES, SELFIE_CHECK_MODULE } from "@/lib/access/organizationModules.mjs";
+import {
+  FINANCE_ACCOUNTS_MODULE,
+  FINANCE_DESCRIPTION,
+  ORGANIZATION_MODULES,
+  SELFIE_CHECK_MODULE,
+} from "@/lib/access/organizationModules.mjs";
 import { useLoadingBackdrop } from "@/app/components/loading/LoadingBackdropProvider";
 import useFormModalClose from "@/app/hooks/useFormModalClose";
 import { readApiResponse, applyApiFieldErrors } from "@/lib/api/clientError";
 
 const featureDescriptions = {
+  finance: {
+    summary: FINANCE_DESCRIPTION,
+    on: "Pengguna yang diberi izin dapat menggunakan fitur Keuangan yang aktif sesuai hak aksesnya.",
+    off: "Akses ke fitur Keuangan ditangguhkan. Data dan izin yang sudah tersimpan tetap tersedia saat modul diaktifkan kembali.",
+  },
+  [FINANCE_ACCOUNTS_MODULE]: {
+    on: "Fitur tersedia bagi pengguna dengan izin yang sesuai.",
+    off: "Akses ke fitur ditangguhkan. Data dan izin tetap tersimpan.",
+  },
   inventory: {
     summary: "Kelola gudang, persediaan, dan transaksi.",
     on: "Akun yang diberi akses dapat menggunakan Inventaris.",

@@ -1,12 +1,36 @@
 # Rencana modul Keuangan SITOU
 
-Status **rancangan pengembangan**. Dokumen ini menjadi acuan sampai ada keputusan baru. Saat alur berubah, perbarui bagian terkait di sini dan catat keputusan beserta alasannya. Daftar keputusan terbuka di akhir dokumen membedakan usulan dari kebijakan yang telah disepakati.
+Status **fondasi skema Data Master dan menu No Akun tersedia**. RKA, Rekening Bank, dan transaksi masih dalam tahap rancangan aplikasi.
+
+## Fondasi database Data Master Keuangan
+
+Migration [092](../database/migrations/20261214_092_finance_master_foundation.sql) menyiapkan tiga master di bawah Data Master → Keuangan. Data dan lampiran mengikuti batas organisasi. Pelaku perubahan ditentukan dari sesi server.
+
+| Menu | Struktur |
+| --- | --- |
+| **No Akun** | `finance_accounts` menyimpan nomor sebagai teks, kategori, kelompok/pencatatan, induk, status, dan pelaku. Nomor unik per organisasi. Struktur bertingkat menolak induk lintas organisasi dan siklus. Akun yang sudah dirujuk dipertahankan melalui penonaktifan. |
+| **Rekening Bank** | `finance_bank_accounts` menyimpan rekening fisik dan merujuk akun pencatatan bertipe bank pada organisasi yang sama. Beberapa rekening dapat merujuk No Akun yang sama. Kelola nomor rekening melalui layanan berizin dan tampilkan versi tersamarkan pada daftar. |
+| **RKA** | `finance_rka_revisions`, `finance_rka_positions`, dan `finance_rka_monthly_amounts` menyimpan versi tahunan, pos, dan nominal per bulan dengan tipe desimal. Simpan nilai tahunan sumber untuk pemeriksaan. Total rencana dihitung dari alokasi. Bulan kosong tidak menjadi nol otomatis. |
+
+Untuk organisasi ini, impor master memakai daftar No Akun lengkap. Impor RKA mencocokkan kode, mempertahankan uraian pos dari RKA, dan meminta konfirmasi untuk perbedaan nama yang bermakna. Subtotal tidak diimpor sebagai pos tambahan. Rekening fisik serta saldo awal memerlukan konfirmasi tersendiri. Kolom Total pada daftar No Akun tidak diimpor menjadi saldo.
+
+Salin versi aktif ke draf untuk revisi dan pertahankan `position_key` pada pos yang sama. Pos tambahan memperoleh UUID baru. Alasan tersimpan pada revisi dan dapat dirinci per pos. Simpan penerbit dan waktu aktivasi supaya tampilan riwayat dapat menjelaskan penambahan, perubahan, atau pengeluaran pos. Aktivasi menggantikan versi lama dalam transaksi yang sama. Draf boleh dibuang dalam transaksi yang menghapus alokasi, pos, lalu header. Versi yang pernah aktif dan rincian versinya tidak dapat diubah atau dihapus. Sebelum membuka layanan unggah, daftarkan kategori, izin dan retensi bukti sumber privat pada penyimpanan SITOU. Antrean pembacaan, pratinjau impor, rekonsiliasi dan saldo awal mengikuti tahap layanan masing-masing.
+
+### No Akun
+
+Admin SITOU mengatur aktivasi **Keuangan** dan **No Akun** melalui Kelola fitur. Admin SITOU dapat memberi dan mencabut izin serta mengelola No Akun pada organisasi yang dipilih. HRD yang memiliki delegasi akses fitur dan cakupan seluruh lokasi dapat memberi dan mencabut izin melalui Akun Organisasi → Tambahkan fitur → Keuangan, sesuai batas pengelolaan akun. Lihat [aturan delegasi paket](rules/api-security.md#penyatuan-fitur-dan-delegasi-akun-pegawai).
+
+Paket **Akses Penuh Keuangan**, **Kelola Data Master Keuangan**, dan **Lihat Data Master Keuangan** memiliki cakupan seluruh organisasi. Saat ini ringkasannya masing-masing **Kelola**, **Kelola**, dan **Lihat saja** untuk No Akun. Kode paket lama tetap berlaku. Paket penuh menyimpan cakupan lewat pemetaan izin eksplisit yang tidak diperluas setelah dirilis. Saat menambah menu, sediakan izin API, pengaturan aktivasi dan paket sesuai cakupan. Untuk paket penuh dengan cakupan baru, rilis versi baru dan minta HRD meninjau izin akun yang sudah ada. Izin yang dicabut tetap tercatat dalam audit. Modul atau fitur nonaktif menutup akses efektif dan penambahan izin baru, dengan izin lama tetap dapat dicabut.
+
+Impor menerima satu `.xlsx` maksimal 2 MB dan 300 baris akun. Pembacaan memakai kolom `NomorAkun`, `NamaAkun`, dan kategori jika tersedia. Indentasi nama mengusulkan pohon akun. Konfirmasi dan koreksi sebelum simpan. Kolom `Total`, `Deskripsi`, dan pajak dari ekspor akun tidak menjadi data master karena workbook dapat memuat saldo atau keterangan rekening. Kelompok Kas & Bank tidak otomatis menentukan rekening fisik atau jenis kas/bank pada akun pencatatan. Pratinjau tidak menulis data, file sementara dibersihkan, dan impor disimpan dalam satu transaksi dengan audit per akun.
+
+Impor melewati akun yang identik dan menghentikan seluruh batch bila ada kode dengan isi berbeda, induk tidak valid, atau siklus. Edit akun memakai versi terakhir. Akun yang dirujuk tetap tersedia pada histori dan dapat dinonaktifkan. Penghapusan fisik hanya untuk akun tanpa subakun atau referensi.
 
 ## Tujuan dan cakupan
 
 Modul Keuangan memantau Rencana Kerja dan Anggaran (RKA), pengeluaran, penerimaan, serta saldo kas dan bank per organisasi. Divisi menyiapkan memo di luar SITOU. Keuangan memeriksa permintaan terhadap RKA di SITOU sebelum permintaan masuk alur persetujuan. Persetujuan berjenjang dan pembayaran berjalan di luar SITOU. Keuangan baru mencatat pengeluaran setelah persetujuan akhir selesai dan dana benar-benar keluar. SITOU menyimpan hasil pemeriksaan serta mencatat bukti, pembebanan anggaran, dan mutasi kas atau bank.
 
-Pisahkan tiga referensi. Rekening atau kas menjelaskan asal atau tujuan uang. Akun COA menjelaskan klasifikasi transaksi. Pos RKA menjelaskan anggaran yang dipakai atau target yang direalisasikan. Pemilihan pos RKA dapat mengisi COA terkait.
+Rekening atau kas menjelaskan asal atau tujuan uang. No Akun (COA) menjelaskan klasifikasi transaksi. Pos RKA menjelaskan anggaran yang dipakai atau target yang direalisasikan. Pemilihan pos RKA mengisi No Akun terkait.
 
 ## RKA tahunan dan alokasi bulanan
 
@@ -32,9 +56,9 @@ Kelompok **Keuangan** berada di menu **Data Master**. Menu ini mengelola data da
 
 | Submenu | Form dan fungsi |
 | --- | --- |
-| **Akun COA** | Kode akun, nama akun, kelompok, jenis akun, akun induk jika ada, dan status. Impor daftar lengkap dari Keuangan, lalu tambah atau ubah melalui form. |
+| **No Akun** | Nomor akun, nama akun, kelompok, jenis akun, akun induk jika ada, dan status. Impor daftar lengkap dari Keuangan, lalu tambah atau ubah melalui form. |
 | **RKA** | Tahun anggaran, versi, dokumen sumber, dan daftar pos pendapatan atau pengeluaran. Pada tiap pos pilih COA, isi uraian, pilih divisi atau cakupan organisasi, dan isi alokasi bulan. Tinjau total sebelum mengaktifkan. |
-| **Rekening bank** | Label rekening, nama bank, nama pemilik, nomor rekening dan status. Digunakan sebagai pilihan sumber atau tujuan transaksi. |
+| **Rekening Bank** | Label rekening, nama bank, nama pemilik, nomor rekening, No Akun bank yang terkait, dan status. Digunakan sebagai pilihan sumber atau tujuan transaksi. |
 | **Kas** | Nama kas dan status. Digunakan untuk sumber atau tujuan transaksi tunai. |
 
 ## Aturan yang dipakai pada tahap awal
@@ -173,7 +197,7 @@ Simpan audit untuk pencatatan, pencairan, klasifikasi, pelengkapan dokumen, revi
 | Topik | Keputusan saat ini |
 | --- | --- |
 | **Kapan permintaan diperiksa dan uang keluar dicatat?** | Permintaan dicek dan dihimpun di **Pemeriksaan RKA** sebelum persetujuan di luar SITOU. **Uang keluar** dicatat setelah persetujuan akhir selesai dan dana benar-benar cair. |
-| **Dari mana daftar COA berasal?** | Keuangan akan menyediakan daftar lengkap. Setelah impor awal, penambahan dan pemeliharaan dilakukan di **Data Master → Keuangan → Akun COA** oleh petugas berwenang. |
+| **Dari mana daftar No Akun berasal?** | Gunakan daftar No Akun lengkap dari Keuangan. Setelah impor awal, penambahan dan pemeliharaan dilakukan di **Data Master → Keuangan → No Akun** oleh petugas berwenang. |
 | **Bagaimana jika permintaan atau pencairan ada di luar RKA?** | Alur pengecualian ditunda. Keuangan akan mengonfirmasi kapan hal ini diperbolehkan, bagaimana mencatatnya, dan siapa yang berwenang. |
 
 ## Referensi pembanding

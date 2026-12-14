@@ -76,3 +76,13 @@ test("perubahan sebagian bagian dashboard tetap meminta data baru", () => {
   assert.equal(dashboardSectionsChanged(after, { dashboardSections: ["employees", "contracts"] }), false);
   assert.equal(pageAccessState("hrd", { dashboardSections: [] }, "/dashboard/staff").canRead, false);
 });
+
+test("perubahan izin Keuangan menutup form kelola atau mengalihkan halaman yang sudah terbuka", () => {
+  const path = "/master-data/finance-accounts";
+  const reader = { permissions: ["finance.accounts.read"], writePermissions: [] };
+  const manager = { ...reader, writePermissions: ["finance.accounts.manage"] };
+  assert.equal(accessChangeImpact("employee", path, manager, reader), "read-only");
+  assert.equal(accessChangeImpact("employee", path, reader, {}), "redirect");
+  assert.equal(pageAccessState("superadmin", {}, path).canRead, true);
+  assert.equal(pageAccessState("hrd", inventory(true), path).canRead, false);
+});

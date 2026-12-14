@@ -1,5 +1,13 @@
 # Migration Database SITOU
 
+Migration `095` menambah metadata cakupan, kelompok pilihan paket, dan syarat aktivasi per izin. [File SQL](20261214_095_access_package_catalog.sql) dijalankan dalam satu transaksi setelah 094 dan sebelum merilis kode baru. Grant akun yang sudah tersimpan dipertahankan.
+
+Migration `094` menambah aktivasi No Akun dan katalog **Akses Penuh Keuangan** versi pertama. Terapkan setelah 093 sebelum merilis alur delegasi Keuangan. Organisasi dengan Keuangan aktif memperoleh aktivasi awal No Akun. Paket akun lama tetap tersimpan. Jalankan [file SQL](20261214_094_finance_feature_delegation.sql) dalam satu transaksi.
+
+Migration `093` menambahkan katalog modul Keuangan serta paket **Lihat No Akun** dan **Kelola No Akun**. Terapkan setelah 092, sebelum deploy halaman dan API No Akun. Migration tidak mengaktifkan organisasi, memberikan paket, atau mengimpor data. Di VPS jalankan file `20261214_093_finance_account_access.sql` melalui `psql` dalam satu transaksi.
+
+Migration `092` menyiapkan master No Akun, Rekening Bank, dan RKA tanpa mengisi data organisasi. Terapkan setelah 091. Gunakan `npm run db:migrate -- database/migrations/20261214_092_finance_master_foundation.sql` untuk development. Pada VPS, setelah backup, jalankan file yang sama dalam satu transaksi dengan `psql -X --single-transaction --set=ON_ERROR_STOP=1 --file=database/migrations/20261214_092_finance_master_foundation.sql` memakai koneksi database produksi yang sudah diverifikasi. Jangan jalankan ulang bila skema sudah tersedia. Lihat [model data](../../docs/finance-plan.md#fondasi-database-data-master-keuangan).
+
 Migration `090` menambah workflow cuti mobile pada tabel cuti existing, metadata dokumen/template, snapshot, perbaikan, versi lampiran dan receipt. `091` mengikat template historis melalui FK agar terlindung pemeliharaan file. Terapkan berurutan pada development dengan `npm run db:migrate -- database/migrations/20261123_090_mobile_leave_workflow.sql` lalu `npm run db:migrate -- database/migrations/20261123_091_leave_template_history_reference.sql`. Jalankan `npm run db:verify-bootstrap`. Urutan rilis adalah migration, backend/dashboard, lalu APK baru; deployment VPS terpisah. Kontrak dan peta data berada di docs/mobile-api.md dan docs/rules/data.md.
 
 Migration `089` menerima checkpoint Jadwal kerja (`current_step=4`) pada draft onboarding Pegawai. Terapkan sebelum menjalankan wizard lima langkah. Payload dan checkpoint draft lama tetap dipertahankan. Jalankan melalui runner dalam transaksi seperti migration lainnya.

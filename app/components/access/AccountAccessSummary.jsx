@@ -17,6 +17,11 @@ import {
   ACCOUNT_ACCESS_OPTIONS,
   SCOPE_DESCRIPTIONS,
 } from "@/lib/access/accessDescriptions.mjs";
+import {
+  FINANCE_ACCESS_PACKAGES,
+  isFinancePackage,
+  isInventoryPackage,
+} from "@/lib/access/packagePolicy.mjs";
 import { accessFeatureDescription } from "@/lib/access/featureLabels.mjs";
 import AccessExplanation from "./AccessExplanation";
 /** Ringkasan noninteraktif; fitur yang sama dihitung sekali meski mempunyai beberapa izin. */
@@ -144,8 +149,8 @@ export function AccountAccessDetails({ account, onClose }) {
                   <CompactInfoChip label="Admin HRD penuh" tone="info" />
                   <FontStyle explanation fontSize={12}>
                     Mengelola menu HRIS pada fitur organisasi yang aktif, akun organisasi, dan
-                    pembagian akses. Fitur Absensi memerlukan aktivasi Admin SITOU. Inventaris diatur
-                    terpisah.
+                    pembagian akses. Fitur Absensi memerlukan aktivasi Admin SITOU. Inventaris
+                    diatur terpisah.
                   </FontStyle>
                 </Box>
               ) : null}
@@ -256,67 +261,73 @@ export function AccountAccessDetails({ account, onClose }) {
               ) : null}
             </Box>
           ) : null}
-          {value.packageAccess?.length ? (
+          {value.packageAccess?.some((grant) => isInventoryPackage(grant.packageCode)) ? (
             <Box sx={{ display: "grid", gap: 3, minWidth: 0 }}>
               <FeatureHeading
                 icon="navigation:inventory"
                 title="Inventaris"
-                status={value.packageAccess[0].module_enabled}
+                status={
+                  value.packageAccess.find((grant) => isInventoryPackage(grant.packageCode))
+                    ?.module_enabled
+                }
               />
-              {value.packageAccess.map((grant) => (
-                <Box
-                  key={grant.packageCode}
-                  sx={{
-                    display: "grid",
-                    gap: 1.5,
-                    pt: 2,
-                    borderTop: "1px solid",
-                    borderColor: "divider",
-                    minWidth: 0,
-                  }}
-                >
-                  <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, flexWrap: "wrap" }}>
-                    <AppIcon
-                      icon={
-                        grant.packageCode === "inventory_master"
-                          ? "navigation:master-data"
-                          : "navigation:inventory-warehouse"
-                      }
-                      fontSize="20px"
-                    />
-                    <FontStyle fontWeight={600}>
-                      {grant.name.replace(/^Fitur Inventaris — /, "")}
+              {value.packageAccess
+                .filter((grant) => isInventoryPackage(grant.packageCode))
+                .map((grant) => (
+                  <Box
+                    key={grant.packageCode}
+                    sx={{
+                      display: "grid",
+                      gap: 1.5,
+                      pt: 2,
+                      borderTop: "1px solid",
+                      borderColor: "divider",
+                      minWidth: 0,
+                    }}
+                  >
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, flexWrap: "wrap" }}>
+                      <AppIcon
+                        icon={
+                          grant.packageCode === "inventory_master"
+                            ? "navigation:master-data"
+                            : "navigation:inventory-warehouse"
+                        }
+                        fontSize="20px"
+                      />
+                      <FontStyle fontWeight={600}>
+                        {grant.name.replace(/^Fitur Inventaris — /, "")}
+                      </FontStyle>
+                    </Box>
+                    <FontStyle explanation fontSize={12}>
+                      {accessFeatureDescription(grant.packageCode)}
+                    </FontStyle>
+                    <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap", alignItems: "center" }}>
+                      <FontStyle fontSize={12} fontWeight={600}>
+                        Cakupan
+                      </FontStyle>
+                      <CompactInfoChip
+                        label={
+                          grant.packageCode === "inventory_master"
+                            ? "Organisasi"
+                            : grant.scopeMode === "all"
+                              ? "Seluruh gudang"
+                              : "Pilih Gudang"
+                        }
+                        tone="neutral"
+                      />
+                    </Box>
+                    <FontStyle explanation fontSize={12} color="text.secondary">
+                      {accessScopeSummary(grant)}.{" "}
+                      {grant.scopeMode === "all"
+                        ? SCOPE_DESCRIPTIONS[
+                            grant.packageCode === "inventory_master" ? "master" : "all"
+                          ]
+                        : ""}
                     </FontStyle>
                   </Box>
-                  <FontStyle explanation fontSize={12}>
-                    {accessFeatureDescription(grant.packageCode)}
-                  </FontStyle>
-                  <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap", alignItems: "center" }}>
-                    <FontStyle fontSize={12} fontWeight={600}>
-                      Cakupan
-                    </FontStyle>
-                    <CompactInfoChip
-                      label={
-                        grant.packageCode === "inventory_master"
-                          ? "Organisasi"
-                          : grant.scopeMode === "all"
-                            ? "Seluruh gudang"
-                            : "Pilih Gudang"
-                      }
-                      tone="neutral"
-                    />
-                  </Box>
-                  <FontStyle explanation fontSize={12} color="text.secondary">
-                    {accessScopeSummary(grant)}.{" "}
-                    {grant.scopeMode === "all"
-                      ? SCOPE_DESCRIPTIONS[
-                          grant.packageCode === "inventory_master" ? "master" : "all"
-                        ]
-                      : ""}
-                  </FontStyle>
-                </Box>
-              ))}
-              {value.packageAccess[0].module_enabled === false ? (
+                ))}
+              {value.packageAccess.find((grant) => isInventoryPackage(grant.packageCode))
+                ?.module_enabled === false ? (
                 <FontStyle explanation fontSize={12}>
                   Inventaris nonaktif. Pemberian akses tetap tersimpan dan dapat digunakan kembali
                   setelah fitur diaktifkan.
@@ -324,6 +335,28 @@ export function AccountAccessDetails({ account, onClose }) {
               ) : null}
             </Box>
           ) : null}
+          {value.packageAccess
+            ?.filter((grant) => isFinancePackage(grant.packageCode))
+            .map((grant) => (
+              <Box key={grant.packageCode} sx={{ display: "grid", gap: 1.5 }}>
+                <FeatureHeading
+                  icon="navigation:master-data"
+                  title="Keuangan"
+                  status={grant.module_enabled}
+                />
+                <FontStyle fontWeight={600}>{grant.name}</FontStyle>
+                <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
+                  <CompactInfoChip label="Seluruh organisasi" tone="neutral" />
+                  <CompactInfoChip
+                    label={`No Akun · ${FINANCE_ACCESS_PACKAGES.find(({ code }) => code === grant.packageCode)?.level}`}
+                    tone="info"
+                  />
+                </Box>
+                <FontStyle explanation fontSize={12}>
+                  {accessFeatureDescription(grant.packageCode)}
+                </FontStyle>
+              </Box>
+            ))}
           {!groups.length ? (
             <FontStyle explanation>Akun ini belum memiliki akses fitur tambahan.</FontStyle>
           ) : null}

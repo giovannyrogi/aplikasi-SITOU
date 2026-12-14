@@ -2,6 +2,7 @@
 
 import { applyApiFieldErrors, readApiResponse } from "@/lib/api/clientError";
 
+import { isFinancePackage } from "@/lib/access/packagePolicy.mjs";
 import { useEffect, useRef, useState } from "react";
 import { Button, Form, Input, Segmented, Select } from "antd";
 import { Box } from "@mui/material";
@@ -53,7 +54,9 @@ export default function OrganizationAccountForm({
   useEffect(() => {
     onErrorRef.current = onError;
   }, [onError]);
-  const targetOrganizationId = Form.useWatch("organizationId", form);
+  const selectedOrganizationId = Form.useWatch("organizationId", form);
+  const targetOrganizationId =
+    user.role_code === ROLES.SUPERADMIN ? selectedOrganizationId : user.organization_id;
   const roleCode = Form.useWatch("roleCode", form);
   const scopeMode = Form.useWatch("locationScopeMode", form);
   const fullAdmin = Form.useWatch("isHrisAdmin", form);
@@ -148,6 +151,8 @@ export default function OrganizationAccountForm({
           packages: body.data?.packages || [],
           warehouses: body.data?.warehouses || [],
           inventoryEnabled: Boolean(body.data?.inventoryEnabled),
+          financeUnavailable: body.data?.financeUnavailable ?? null,
+          canGrantFinance: Boolean(body.data?.canGrantFinance),
           attendanceEnabled: Boolean(body.data?.attendanceEnabled),
           canGrantAll: Boolean(body.data?.canGrantAll),
           lockedPackageCodes: body.data?.lockedPackageCodes || [],
@@ -173,7 +178,11 @@ export default function OrganizationAccountForm({
   /** Backend memvalidasi password dan konfirmasinya; confirmPassword tidak pernah disimpan. */
   const submit = async (values) => {
     // Pertahankan pencabutan eksplisit dari section yang dilepas atau dilipat.
-    values = { ...form.getFieldsValue(true), ...values };
+    values = {
+      ...form.getFieldsValue(true),
+      ...values,
+      packageAccess: form.getFieldValue("packageAccess"),
+    };
     const {
       featureModules: _featureModules,
       expandedFeatureSections: _expandedFeatureSections,
@@ -246,7 +255,22 @@ export default function OrganizationAccountForm({
       Array.isArray(field.name) ? field.name[0] : String(field.name).split(".")[0],
     );
     const sections = [...(form.getFieldValue("expandedFeatureSections") || [])];
-    if (names.includes("packageAccess")) sections.push("inventory");
+    if (names.includes("packageAccess")) {
+      const packageIssue = fields.find((field) => field.name?.[0] === "packageAccess");
+      const packageCode = form.getFieldValue([
+        "packageAccess",
+        Number(packageIssue?.name?.[1]),
+        "packageCode",
+      ]);
+      sections.push(packageCode?.startsWith("finance_") ? "finance" : "inventory");
+      if (packageCode?.startsWith("finance_")) {
+        requestAnimationFrame(() => {
+          const control = document.getElementById("finance-access-package");
+          control?.scrollIntoView({ block: "center" });
+          control?.focus();
+        });
+      }
+    }
     if (
       names.some((name) => ["hrisMenuAccess", "hrisAccountAccess", "isHrisAdmin"].includes(name))
     ) {
@@ -263,7 +287,27 @@ export default function OrganizationAccountForm({
     if (fields[0]) requestAnimationFrame(() => form.scrollToField(fields[0].name, { focus: true }));
   };
   const confirmSubmit = (values) => {
-    values = { ...form.getFieldsValue(true), ...values };
+    values = {
+      ...form.getFieldsValue(true),
+      ...values,
+      packageAccess: form.getFieldValue("packageAccess"),
+    };
+    if (
+      options.canGrantFinance &&
+      values.featureModules?.includes("finance") &&
+      !values.packageAccess?.some((grant) => isFinancePackage(grant?.packageCode))
+    ) {
+      onError("Pilih paket akses Keuangan atau keluarkan Keuangan dari daftar fitur.");
+      form.setFieldValue("expandedFeatureSections", [
+        ...new Set([...(values.expandedFeatureSections || []), "finance"]),
+      ]);
+      requestAnimationFrame(() => {
+        const control = document.getElementById("finance-access-package");
+        control?.scrollIntoView({ block: "center" });
+        control?.focus();
+      });
+      return;
+    }
     const reduced = (item?.packageAccess || []).some(
       (old) => !(values.packageAccess || []).some((grant) => grantKey(old) === grantKey(grant)),
     );

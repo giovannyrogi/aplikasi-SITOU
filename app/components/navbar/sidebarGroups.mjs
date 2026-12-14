@@ -1,6 +1,7 @@
 const GROUP_LABELS = Object.freeze({
   hris: "Kepegawaian",
   inventory: "Inventaris",
+  finance: "Keuangan",
   platform: "Platform",
 });
 

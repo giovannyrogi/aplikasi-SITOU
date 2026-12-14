@@ -7,6 +7,7 @@ import { useAuthenticatedUser } from "@/app/components/auth/AuthenticatedUserPro
 import { accessFeatureDescription } from "@/lib/access/featureLabels.mjs";
 import FontStyle from "@/app/components/font-style/FontStyle";
 import AccessExplanation from "./AccessExplanation";
+import { isInventoryPackage } from "@/lib/access/packagePolicy.mjs";
 import AppNotice from "@/app/components/data-display/AppNotice";
 import { SCOPE_DESCRIPTIONS, FEATURE_DESCRIPTIONS } from "@/lib/access/accessDescriptions.mjs";
 
@@ -77,7 +78,12 @@ function PackageRow({
                 form.setFieldValue(["packageAccess", field.name, "warehouseIds"], []);
               }
             }}
-            options={[...options.packages,...(existing||[]).filter((g)=>!options.packages.some((p)=>p.code===g.packageCode)).map((g)=>({code:g.packageCode,name:g.name,disabled:true}))].map((p) => ({
+            options={[
+              ...options.packages,
+              ...(existing || [])
+                .filter((g) => !options.packages.some((p) => p.code === g.packageCode))
+                .map((g) => ({ code: g.packageCode, name: g.name, disabled: true })),
+            ].map((p) => ({
               value: p.code,
               label: p.name,
               disabled:
@@ -226,26 +232,36 @@ export default function PackageAccessFields({
       <Form.List name="packageAccess">
         {(fields, { add, remove }) => (
           <Box sx={{ display: "grid", gridTemplateColumns: "minmax(0,1fr)", gap: 2, minWidth: 0 }}>
-            {fields.map((field) => (
-              <PackageRow
-                key={field.key}
-                field={field}
-                organizationId={organizationId}
-                onNavigate={onNavigate}
-                canReadWarehouses={canReadWarehouses}
-                optionsReady={optionsReady}
-                form={form}
-                options={options}
-                existing={existing}
-                onRemove={() => {
-                  remove(field.name);
-                  onDirty?.();
-                }}
-              />
-            ))}
+            {fields
+              .filter((field) => {
+                const code = assigned[field.name]?.packageCode;
+                return !code || isInventoryPackage(code);
+              })
+              .map((field) => (
+                <PackageRow
+                  key={field.key}
+                  field={field}
+                  organizationId={organizationId}
+                  onNavigate={onNavigate}
+                  canReadWarehouses={canReadWarehouses}
+                  optionsReady={optionsReady}
+                  form={form}
+                  options={{
+                    ...options,
+                    packages: options.packages.filter((item) => isInventoryPackage(item.code)),
+                  }}
+                  existing={existing?.filter((item) => isInventoryPackage(item.packageCode))}
+                  onRemove={() => {
+                    remove(field.name);
+                    onDirty?.();
+                  }}
+                />
+              ))}
             {options.packages.some(
               (option) =>
-                !option.disabled && !assigned.some((grant) => grant?.packageCode === option.code),
+                isInventoryPackage(option.code) &&
+                !option.disabled &&
+                !assigned.some((grant) => grant?.packageCode === option.code),
             ) ? (
               <Button
                 icon={<PlusOutlined />}

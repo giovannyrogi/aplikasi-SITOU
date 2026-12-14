@@ -108,14 +108,27 @@ try {
   try {
     await upgraded.connect();
     const moduleCatalogSql =
-      "SELECT code,name FROM access_modules WHERE code IN ('inventory','attendance','attendance_selfie_check') ORDER BY code";
+      "SELECT code,name FROM access_modules WHERE code IN ('inventory','attendance','attendance_selfie_check','finance','finance_accounts') ORDER BY code";
     const [freshModules, existingModules] = await Promise.all([
       bootstrap.query(moduleCatalogSql),
       upgraded.query(moduleCatalogSql),
     ]);
     checks.organization_modules_catalog_matches_upgrade =
-      freshModules.rows.length === 3 &&
+      freshModules.rows.length === 5 &&
       JSON.stringify(freshModules.rows) === JSON.stringify(existingModules.rows);
+    const accessPackageCatalogSql = `SELECT package.code,package.module_code,package.scope_kind,
+      package.selection_group,permission.code AS permission_code,mapping.required_module_code
+      FROM access_packages package
+      JOIN access_package_permissions mapping ON mapping.package_code=package.code
+      JOIN permissions permission ON permission.id=mapping.permission_id
+      ORDER BY package.code,permission.code`;
+    const [freshPackages, existingPackages] = await Promise.all([
+      bootstrap.query(accessPackageCatalogSql),
+      upgraded.query(accessPackageCatalogSql),
+    ]);
+    checks.access_package_catalog_matches_upgrade =
+      freshPackages.rowCount > 0 &&
+      JSON.stringify(freshPackages.rows) === JSON.stringify(existingPackages.rows);
     const pointMenuSql = "SELECT * FROM hris_menu_definitions WHERE code='attendance-point-access'";
     const [freshPointMenu, existingPointMenu] = await Promise.all([
       bootstrap.query(pointMenuSql),
@@ -147,6 +160,11 @@ try {
       "employment_types",
       "inventory_categories",
       "inventory_warehouses",
+      "finance_accounts",
+      "finance_bank_accounts",
+      "finance_rka_revisions",
+      "finance_rka_positions",
+      "finance_rka_monthly_amounts",
 
       "disciplinary_action_types",
       "disciplinary_actions",
