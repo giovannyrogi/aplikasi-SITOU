@@ -9,7 +9,7 @@ import CompactInfoChip from "@/app/components/chips/CompactInfoChip";
 import ActorIdentity from "@/app/components/data-display/ActorIdentity";
 import EmptyState from "@/app/components/data-display/EmptyState";
 import { KindMark } from "@/app/components/inventory/TransactionPresentationParts";
-import { transactionPresentations } from "@/app/components/inventory/transactionPresentations";
+import { transactionPresentations, transactionStatusLabel } from "@/app/components/inventory/transactionPresentations";
 import { inventoryActorPhotoUrl } from "@/lib/identity/actorPresentation.mjs";
 import TransactionDetailModal from "@/app/components/inventory/TransactionDetailModal";
 import Notification from "@/app/components/Notifications/Notification";
@@ -81,7 +81,7 @@ function RecentTransactionCard({ transaction, organizationId, onOpen, opening })
           </FontStyle>
           <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexWrap: "wrap" }}>
             <CompactInfoChip
-              label={transaction.cancelled ? "Dibatalkan" : "Tersimpan"}
+              label={transactionStatusLabel(transaction)}
               tone={transaction.cancelled ? "danger" : "success"}
             />
             <FontStyle fontSize={12} fontWeight={600} sx={{ color: "text.secondary" }}>

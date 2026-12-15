@@ -4,6 +4,7 @@ import ResponsiveRangePicker from "@/app/components/forms/ResponsiveRangePicker"
 import {
   DISTRIBUTION_QUANTITY_LABELS,
   DISTRIBUTION_REPORT_DESCRIPTION,
+  DISTRIBUTION_STATUS_LABELS,
 } from "@/lib/inventory/distributionLabels.mjs";
 import InventoryRecipientIdentity from "./InventoryRecipientIdentity";
 import ActorIdentity from "@/app/components/data-display/ActorIdentity";
@@ -224,7 +225,7 @@ export default function DistributionPanel({
       width: 155,
       render: (_, row) => (
         <CompactInfoChip
-          label={row.cancelled_on ? "Dibatalkan" : "Berlaku"}
+          label={DISTRIBUTION_STATUS_LABELS[row.cancelled_on ? "cancelled" : "effective"]}
           tone={row.cancelled_on ? "warning" : "success"}
         />
       ),
@@ -381,8 +382,8 @@ export default function DistributionPanel({
               "status",
               [
                 { value: "all", label: "Semua status" },
-                { value: "effective", label: "Berlaku" },
-                { value: "cancelled", label: "Dibatalkan" },
+                { value: "effective", label: DISTRIBUTION_STATUS_LABELS.effective },
+                { value: "cancelled", label: DISTRIBUTION_STATUS_LABELS.cancelled },
               ],
               "Status penyaluran",
             ),
@@ -429,7 +430,7 @@ export default function DistributionPanel({
                   identity={identity(row)}
                   status={
                     <CompactInfoChip
-                      label={row.cancelled_on ? "Dibatalkan" : "Berlaku"}
+                      label={DISTRIBUTION_STATUS_LABELS[row.cancelled_on ? "cancelled" : "effective"]}
                       tone={row.cancelled_on ? "warning" : "success"}
                     />
                   }

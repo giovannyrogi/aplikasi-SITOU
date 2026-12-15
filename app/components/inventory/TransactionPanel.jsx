@@ -27,7 +27,7 @@ import AsyncSelect from "@/app/components/forms/AsyncSelect";
 import TransactionWizard from "./TransactionWizard";
 import TransactionDetailModal from "./TransactionDetailModal";
 import { KindMark } from "./TransactionPresentationParts";
-import { transactionPresentations as presentations } from "./transactionPresentations";
+import { transactionPresentations as presentations, transactionStatusLabel } from "./transactionPresentations";
 
 const initialFilters = {
   kind: "all",
@@ -283,7 +283,7 @@ export default function TransactionPanel({
           onChange={(value) => setFilters((old) => ({ ...old, status: value }))}
           options={[
             { value: "all", label: "Semua status" },
-            { value: "active", label: "Tersimpan" },
+            { value: "active", label: "Belum dibatalkan" },
             { value: "cancelled", label: "Dibatalkan" },
           ]}
         />
@@ -526,8 +526,9 @@ export default function TransactionPanel({
                               sx={{ gridArea: "status", justifySelf: { xs: "end", lg: "start" } }}
                             >
                               <CompactInfoChip
-                                label={row.cancelled ? "Dibatalkan" : "Tersimpan"}
+                                label={transactionStatusLabel(row)}
                                 tone={row.cancelled ? "warning" : "success"}
+                                wrap
                               />
                             </Box>
                             <FontStyle

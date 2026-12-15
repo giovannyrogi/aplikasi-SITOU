@@ -6,7 +6,7 @@ import InventoryMobileCardContent, {
   InventoryCardIdentity,
 } from "./InventoryMobileCardContent";
 import { KindMark } from "./TransactionPresentationParts";
-import { transactionPresentations } from "./transactionPresentations";
+import { transactionPresentations, transactionStatusLabel } from "./transactionPresentations";
 import CompactInfoChip from "@/app/components/chips/CompactInfoChip";
 import FontStyle from "@/app/components/font-style/FontStyle";
 import ActorIdentity from "@/app/components/data-display/ActorIdentity";
@@ -22,8 +22,9 @@ export default function InventoryTransactionCardContent({ row, organizationId, o
       identity={
         <InventoryCardIdentity icon={<KindMark kind={row.kind} size={48} />} title={label}>
           <CompactInfoChip
-            label={row.cancelled ? "Dibatalkan" : "Tersimpan"}
+            label={transactionStatusLabel(row)}
             tone={row.cancelled ? "warning" : "success"}
+            wrap
           />
         </InventoryCardIdentity>
       }

@@ -93,7 +93,7 @@ bebas tetap teks agar penanda penting tidak tenggelam dalam terlalu banyak chip.
 
 ### Bahasa dan ringkasan transaksi Inventaris
 
-- Gunakan Tambah transaksi untuk membuka form baru, Simpan transaksi untuk finalisasi, dan Simpan draft & tutup untuk draft. Hindari istilah Catat transaksi pada alur pengguna. Status resmi ditampilkan Tersimpan; identifier teknis posted/recorded_at tetap dipertahankan.
+- Gunakan Tambah transaksi untuk membuka form baru, Simpan transaksi untuk finalisasi, dan Simpan draft & tutup untuk draft. Hindari istilah Catat transaksi pada alur pengguna. Status riwayat mengikuti jenis transaksi: Stok awal — Dicatat, Barang masuk — Diterima, Barang keluar — Disalurkan, Pengembalian ke gudang — Dikembalikan, dan Stok opname — Stok diperbaharui. Status Dibatalkan berlaku untuk transaksi yang dibatalkan. Filter Belum dibatalkan mencakup semua jenis yang masih aktif. Identifier teknis posted dan recorded_at tetap dipertahankan.
 
 - Pilihan transaksi asal menampilkan nomor dokumen bila ada, tanggal, gudang, dan ringkasan barang/jumlah. UUID atau potongannya bukan nomor referensi dan tidak boleh menjadi label pilihan pengguna. Pemilihan barang keluar asal memerlukan gudang terlebih dahulu.
 
@@ -676,7 +676,7 @@ Tidak perlu migration: memakai `inventory_transactions`, `inventory_transaction_
 
 Jalankan prosedur verifikasi fitur. Runner bootstrap database terpisah, menguji periode sebelum/setelah return dan reversal, status, scope/gabungan master, organisasi, modul, session dicabut, keyset, export literal/audit/batas, tujuan sesudah rolling, EXPLAIN, modal read-only, serta browser 320–1920. Database uji dibersihkan otomatis.
 
-Label laporan menggunakan Jumlah disalurkan, Dikembalikan, dan Penyaluran bersih. Filter Status penyaluran default Semua status, mencakup Berlaku dan Dibatalkan sesuai tanggal akhir periode. Berlaku berarti belum ada pembatalan sampai tanggal akhir; pengembalian sebagian/penuh tidak mengubah status ini. Dibatalkan berarti pembatalan sudah berlaku sampai tanggal akhir. Status memakai kolom tersendiri pada desktop dan chip terpisah pada kartu mobile; identitas barang hanya memuat foto, nama, kode, dan satuan. Penjelasan perhitungan pada ekspor Excel tetap tersedia. Aturan perhitungan historis dan kontrak DTO tidak berubah.
+Label laporan menggunakan Jumlah disalurkan, Dikembalikan, dan Penyaluran bersih. Filter Status penyaluran default Semua status, mencakup Disalurkan dan Dibatalkan sesuai tanggal akhir periode. Disalurkan berarti belum ada pembatalan sampai tanggal akhir; pengembalian sebagian/penuh tidak mengubah status ini. Dibatalkan berarti pembatalan sudah berlaku sampai tanggal akhir. Status memakai kolom tersendiri pada desktop dan chip terpisah pada kartu mobile; identitas barang hanya memuat foto, nama, kode, dan satuan. Penjelasan perhitungan pada ekspor Excel tetap tersedia. Aturan perhitungan historis dan kontrak DTO tidak berubah.
 
 Identitas pencatat memakai nama pertama–terakhir dari profil Pegawai pada organisasi dokumen, atau profil platform, dengan fallback username. DTO rincian membawa actor_photo_file_id saja; tidak mengirim data profil lain. Avatar melalui GET /api/uploads/:fileId dengan inventoryActorTransactionId, inventoryActorRole=creator|cancelled dan inventoryActorView=transaction|stock|distribution. Server mencocokkan foto aktif milik pelaku dokumen dan memeriksa izin/konteks/gudang terbaru, lalu memeriksa file serta mengaudit preview. Scope Inventaris tidak membuka akses foto/profil HRIS umum. Ekspor memakai actor_name ringkas yang sama.
 
