@@ -7,11 +7,7 @@ import FontStyle from "@/app/components/font-style/FontStyle";
 import AppIcon from "@/app/components/icons/AppIcon";
 import AppNotice from "@/app/components/data-display/AppNotice";
 import HrisAccessFields from "./HrisAccessFields";
-import {
-  FINANCE_ACCESS_PACKAGES,
-  isFinancePackage,
-  isInventoryPackage,
-} from "@/lib/access/packagePolicy.mjs";
+import { FINANCE_ACCESS_PACKAGES, isInventoryPackage } from "@/lib/access/packagePolicy.mjs";
 import PackageAccessFields from "./PackageAccessFields";
 import { accountFeatureGroups, accessScopeSummary } from "@/lib/access/accessDescriptions.mjs";
 /** State presentasi fitur mengikuti reset/dirty lifecycle Form. */
@@ -33,11 +29,9 @@ export default function FeatureAccessFields({
   const expanded = Form.useWatch("expandedFeatureSections", form) || [];
   const hrisGrants = Form.useWatch("hrisMenuAccess", form) || [];
   const accountMode = Form.useWatch("hrisAccountAccess", form) || "none";
-  const packages = Form.useWatch("packageAccess", { form, preserve: true }) || [];
-  const inventoryGrants = packages.filter(
-    (grant) => !grant?.packageCode || isInventoryPackage(grant.packageCode),
-  );
-  const financeGrant = packages.find((grant) => isFinancePackage(grant?.packageCode));
+  const inventoryGrants = Form.useWatch("inventoryPackageAccess", { form, preserve: true }) || [];
+  const financeGrants = Form.useWatch("financePackageAccess", { form, preserve: true }) || [];
+  const financeGrant = financeGrants[0];
   const full = Form.useWatch("isHrisAdmin", form);
   const canHris = optionsReady && options.canGrantHris && roleCode === "hrd";
   const canInventory = optionsReady && options.canDelegateNonHris;
@@ -51,10 +45,7 @@ export default function FeatureAccessFields({
   const addFeature = (code) => {
     form.setFieldValue("featureModules", [...new Set([...selected, code])]);
     if (code === "inventory" && !inventoryGrants.length)
-      form.setFieldValue("packageAccess", [
-        ...packages,
-        { scopeMode: "selected", warehouseIds: [] },
-      ]);
+      form.setFieldValue("inventoryPackageAccess", [{ scopeMode: "selected", warehouseIds: [] }]);
     form.setFieldValue("expandedFeatureSections", [...new Set([...expanded, code])]);
     onDirty();
   };
@@ -66,15 +57,12 @@ export default function FeatureAccessFields({
     if (code === "hris") {
       form.setFieldValue("hrisMenuAccess", []);
       form.setFieldValue("hrisAccountAccess", "none");
-    } else
+    } else {
       form.setFieldValue(
-        "packageAccess",
-        code === "finance"
-          ? packages.filter((grant) => !isFinancePackage(grant?.packageCode))
-          : packages.filter(
-              (grant) => grant?.packageCode && !isInventoryPackage(grant.packageCode),
-            ),
+        code === "finance" ? "financePackageAccess" : "inventoryPackageAccess",
+        [],
       );
+    }
     onDirty();
   };
   const available = [
@@ -217,8 +205,7 @@ export default function FeatureAccessFields({
                           label,
                         }))}
                         onChange={(packageCode) => {
-                          form.setFieldValue("packageAccess", [
-                            ...packages.filter((grant) => !isFinancePackage(grant?.packageCode)),
+                          form.setFieldValue("financePackageAccess", [
                             { packageCode, scopeMode: "all", warehouseIds: [] },
                           ]);
                           onDirty();
@@ -241,12 +228,12 @@ export default function FeatureAccessFields({
                       <FontStyle fontWeight={600}>Ringkasan izin</FontStyle>
                       <FontStyle fontSize={12}>
                         {financePackage
-                          ? `No Akun · ${financePackage.level}`
+                          ? `Bagan Akun · ${financePackage.level}`
                           : "Pilih paket untuk melihat izin yang diberikan."}
                       </FontStyle>
                       <FontStyle explanation fontSize={12}>
-                        Saat ini paket Keuangan mencakup No Akun. Izin untuk menu baru ditinjau saat
-                        menu tersedia.
+                        Saat ini paket Keuangan mencakup Bagan Akun. Izin untuk menu baru ditinjau
+                        saat menu tersedia.
                       </FontStyle>
                     </Box>
                     {options.financeUnavailable && (
@@ -266,7 +253,9 @@ export default function FeatureAccessFields({
                     form={form}
                     options={options}
                     optionsReady={optionsReady}
-                    existing={item?.packageAccess}
+                    existing={item?.packageAccess?.filter((grant) =>
+                      isInventoryPackage(grant.packageCode),
+                    )}
                     organizationId={organizationId}
                     onNavigate={onNavigate}
                     onDirty={onDirty}

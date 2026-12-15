@@ -128,7 +128,7 @@ export default function FinanceAccountImport({ organizationId, onClose, onSaved,
     <>
       <AppModal
         open
-        title={rows ? "Tinjau impor No Akun" : "Impor No Akun"}
+        title={rows ? "Tinjau impor bagan akun" : "Impor bagan akun"}
         icon="navigation:master-data"
         size={rows ? "lg" : "md"}
         onClose={close}
@@ -203,7 +203,7 @@ export default function FinanceAccountImport({ organizationId, onClose, onSaved,
                               gridTemplateColumns: { xs: "1fr", sm: "repeat(2,minmax(0,1fr))" },
                             }}
                           >
-                            {editField("accountNumber", "No Akun", (label, status) => (
+                            {editField("accountNumber", "Nomor akun", (label, status) => (
                               <Input
                                 aria-label={label}
                                 status={status}
@@ -223,7 +223,7 @@ export default function FinanceAccountImport({ organizationId, onClose, onSaved,
                                 disabled={busy}
                               />
                             ))}
-                            {editField("parentNumber", "No Akun induk", (label, status) => (
+                            {editField("parentNumber", "Nomor akun induk", (label, status) => (
                               <Input
                                 aria-label={label}
                                 status={status}
@@ -297,7 +297,7 @@ export default function FinanceAccountImport({ organizationId, onClose, onSaved,
                 columns={[
                   {
                     key: "account",
-                    title: "No Akun",
+                    title: "Nomor akun",
                     render: (_, row) =>
                       `${row.accountNumber || "—"} · ${row.name || "Nama belum terisi"}`,
                   },

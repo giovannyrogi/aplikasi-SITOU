@@ -2,7 +2,7 @@
 
 import { applyApiFieldErrors, readApiResponse } from "@/lib/api/clientError";
 
-import { isFinancePackage } from "@/lib/access/packagePolicy.mjs";
+import { grantKey, isFinancePackage, isInventoryPackage } from "@/lib/access/packagePolicy.mjs";
 import { useEffect, useRef, useState } from "react";
 import { Button, Form, Input, Segmented, Select } from "antd";
 import { Box } from "@mui/material";
@@ -16,8 +16,11 @@ import { ROLES } from "@/app/constants/roles";
 import FeatureAccessFields from "./FeatureAccessFields";
 import ConfirmDialog from "@/app/components/actions/ConfirmDialog";
 import usePrerequisiteNavigation from "@/app/hooks/usePrerequisiteNavigation";
-import { grantKey } from "@/lib/access/packagePolicy.mjs";
 import { accountFeatureGroups } from "@/lib/access/accessDescriptions.mjs";
+
+function packageInput({ packageCode, scopeMode, warehouseIds }) {
+  return { packageCode, scopeMode, warehouseIds };
+}
 
 /** Form mengunci pembuatan HRD ke akun Pegawai; Superadmin tetap mengelola role organisasi. */
 export default function OrganizationAccountForm({
@@ -84,7 +87,8 @@ export default function OrganizationAccountForm({
       locationScopeMode: "all",
       locationIds: [],
       isActive: true,
-      packageAccess: [],
+      inventoryPackageAccess: [],
+      financePackageAccess: [],
       isHrisAdmin: false,
       hrisMenuAccess: [],
       expandedHrisGroups: ["Kepegawaian"],
@@ -107,11 +111,12 @@ export default function OrganizationAccountForm({
             locationScopeMode: item.location_scope_mode,
             locationIds: item.location_ids,
             isActive: item.is_active,
-            packageAccess: (item.packageAccess || []).map((grant) => ({
-              packageCode: grant.packageCode,
-              scopeMode: grant.scopeMode,
-              warehouseIds: grant.warehouseIds,
-            })),
+            inventoryPackageAccess: (item.packageAccess || [])
+              .filter((grant) => isInventoryPackage(grant.packageCode))
+              .map(packageInput),
+            financePackageAccess: (item.packageAccess || [])
+              .filter((grant) => isFinancePackage(grant.packageCode))
+              .map(packageInput),
           }
         : {}),
     });
@@ -177,16 +182,12 @@ export default function OrganizationAccountForm({
 
   /** Backend memvalidasi password dan konfirmasinya; confirmPassword tidak pernah disimpan. */
   const submit = async (values) => {
-    // Pertahankan pencabutan eksplisit dari section yang dilepas atau dilipat.
-    values = {
-      ...form.getFieldsValue(true),
-      ...values,
-      packageAccess: form.getFieldValue("packageAccess"),
-    };
     const {
       featureModules: _featureModules,
       expandedFeatureSections: _expandedFeatureSections,
       expandedHrisGroups: _expandedHrisGroups,
+      inventoryPackageAccess: _inventoryPackageAccess,
+      financePackageAccess: _financePackageAccess,
       ...accountValues
     } = values;
     const revokingHris =
@@ -239,10 +240,18 @@ export default function OrganizationAccountForm({
         { message: "Menyimpan akun organisasi..." },
       );
     } catch (error) {
-      applyApiFieldErrors(form, error);
-      revealAccessErrors(
-        Object.keys(error.fieldErrors || {}).map((name) => ({ name: name.split(".") })),
-      );
+      const aliases = {};
+      const fields = Object.keys(error.fieldErrors || {}).map((name) => {
+        const match = /^packageAccess\.(\d+)\.(.+)$/.exec(name);
+        if (!match) return { name: name.split(".") };
+        const index = Number(match[1]);
+        const code = values.packageAccess[index]?.packageCode;
+        if (isFinancePackage(code)) aliases[name] = ["financePackageAccess"];
+        if (isInventoryPackage(code)) aliases[name] = ["inventoryPackageAccess", index, match[2]];
+        return { name: aliases[name] || name.split(".") };
+      });
+      applyApiFieldErrors(form, error, { aliases, nonFocusableFields: ["financePackageAccess"] });
+      revealAccessErrors(fields);
       onError(error.message);
     } finally {
       savingRef.current = false;
@@ -255,21 +264,14 @@ export default function OrganizationAccountForm({
       Array.isArray(field.name) ? field.name[0] : String(field.name).split(".")[0],
     );
     const sections = [...(form.getFieldValue("expandedFeatureSections") || [])];
-    if (names.includes("packageAccess")) {
-      const packageIssue = fields.find((field) => field.name?.[0] === "packageAccess");
-      const packageCode = form.getFieldValue([
-        "packageAccess",
-        Number(packageIssue?.name?.[1]),
-        "packageCode",
-      ]);
-      sections.push(packageCode?.startsWith("finance_") ? "finance" : "inventory");
-      if (packageCode?.startsWith("finance_")) {
-        requestAnimationFrame(() => {
-          const control = document.getElementById("finance-access-package");
-          control?.scrollIntoView({ block: "center" });
-          control?.focus();
-        });
-      }
+    if (names.includes("inventoryPackageAccess")) sections.push("inventory");
+    if (names.includes("financePackageAccess")) {
+      sections.push("finance");
+      requestAnimationFrame(() => {
+        const control = document.getElementById("finance-access-package");
+        control?.scrollIntoView({ block: "center" });
+        control?.focus();
+      });
     }
     if (
       names.some((name) => ["hrisMenuAccess", "hrisAccountAccess", "isHrisAdmin"].includes(name))
@@ -290,7 +292,16 @@ export default function OrganizationAccountForm({
     values = {
       ...form.getFieldsValue(true),
       ...values,
-      packageAccess: form.getFieldValue("packageAccess"),
+      packageAccess: [
+        ...(form.getFieldValue("inventoryPackageAccess") || []),
+        ...(form.getFieldValue("financePackageAccess") || []),
+        ...(item?.packageAccess || [])
+          .filter(
+            (grant) =>
+              !isInventoryPackage(grant.packageCode) && !isFinancePackage(grant.packageCode),
+          )
+          .map(packageInput),
+      ],
     };
     if (
       options.canGrantFinance &&

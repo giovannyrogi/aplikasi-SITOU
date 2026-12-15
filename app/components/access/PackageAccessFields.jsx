@@ -7,12 +7,12 @@ import { useAuthenticatedUser } from "@/app/components/auth/AuthenticatedUserPro
 import { accessFeatureDescription } from "@/lib/access/featureLabels.mjs";
 import FontStyle from "@/app/components/font-style/FontStyle";
 import AccessExplanation from "./AccessExplanation";
-import { isInventoryPackage } from "@/lib/access/packagePolicy.mjs";
 import AppNotice from "@/app/components/data-display/AppNotice";
 import { SCOPE_DESCRIPTIONS, FEATURE_DESCRIPTIONS } from "@/lib/access/accessDescriptions.mjs";
 
 function PackageRow({
   field,
+  grants,
   form,
   options,
   existing,
@@ -22,10 +22,9 @@ function PackageRow({
   canReadWarehouses,
   optionsReady,
 }) {
-  const scopeMode = Form.useWatch(["packageAccess", field.name, "scopeMode"], form);
-  const grants = Form.useWatch("packageAccess", form) || [];
-  const isMaster = grants[field.name]?.packageCode === "inventory_master";
-  const locked = options.lockedPackageCodes?.includes(grants[field.name]?.packageCode);
+  const { packageCode, scopeMode } = grants[field.name] || {};
+  const isMaster = packageCode === "inventory_master";
+  const locked = options.lockedPackageCodes?.includes(packageCode);
   const warehouseOptions = [...options.warehouses];
   for (const grant of existing || [])
     for (const warehouse of grant.warehouses || [])
@@ -60,7 +59,7 @@ function PackageRow({
           extra={
             optionsReady ? (
               <AccessExplanation title="Kemampuan dan batas izin">
-                {accessFeatureDescription(grants[field.name]?.packageCode) ||
+                {accessFeatureDescription(packageCode) ||
                   "Pilih izin sesuai tugas akun: Lihat Saja, Pengelola Gudang, atau Pengelola Master Inventaris."}
               </AccessExplanation>
             ) : undefined
@@ -71,11 +70,11 @@ function PackageRow({
             disabled={!optionsReady || !options.inventoryEnabled || locked}
             onChange={(code) => {
               if (code === "inventory_master") {
-                form.setFieldValue(["packageAccess", field.name, "scopeMode"], "all");
-                form.setFieldValue(["packageAccess", field.name, "warehouseIds"], []);
+                form.setFieldValue(["inventoryPackageAccess", field.name, "scopeMode"], "all");
+                form.setFieldValue(["inventoryPackageAccess", field.name, "warehouseIds"], []);
               } else if (isMaster) {
-                form.setFieldValue(["packageAccess", field.name, "scopeMode"], "selected");
-                form.setFieldValue(["packageAccess", field.name, "warehouseIds"], []);
+                form.setFieldValue(["inventoryPackageAccess", field.name, "scopeMode"], "selected");
+                form.setFieldValue(["inventoryPackageAccess", field.name, "warehouseIds"], []);
               }
             }}
             options={[
@@ -120,7 +119,7 @@ function PackageRow({
               disabled={!optionsReady || !options.inventoryEnabled || locked}
               onChange={(mode) => {
                 if (mode === "all")
-                  form.setFieldValue(["packageAccess", field.name, "warehouseIds"], []);
+                  form.setFieldValue(["inventoryPackageAccess", field.name, "warehouseIds"], []);
               }}
               options={[
                 { value: "selected", label: "Pilih Gudang" },
@@ -196,7 +195,8 @@ export default function PackageAccessFields({
   onDirty,
 }) {
   const user = useAuthenticatedUser();
-  const assigned = Form.useWatch("packageAccess", form) || [];
+  const assigned = Form.useWatch("inventoryPackageAccess", { form, preserve: true }) || [];
+  const inventoryOptions = options.packages.filter((item) => item.module_code === "inventory");
   const canReadWarehouses =
     user.role_code === "superadmin" ||
     (user.access?.permissions?.includes("inventory.master.read") &&
@@ -229,39 +229,33 @@ export default function PackageAccessFields({
           Akses yang sudah tersimpan tidak dihapus.
         </AppNotice>
       ) : null}
-      <Form.List name="packageAccess">
+      <Form.List name="inventoryPackageAccess">
         {(fields, { add, remove }) => (
           <Box sx={{ display: "grid", gridTemplateColumns: "minmax(0,1fr)", gap: 2, minWidth: 0 }}>
-            {fields
-              .filter((field) => {
-                const code = assigned[field.name]?.packageCode;
-                return !code || isInventoryPackage(code);
-              })
-              .map((field) => (
-                <PackageRow
-                  key={field.key}
-                  field={field}
-                  organizationId={organizationId}
-                  onNavigate={onNavigate}
-                  canReadWarehouses={canReadWarehouses}
-                  optionsReady={optionsReady}
-                  form={form}
-                  options={{
-                    ...options,
-                    packages: options.packages.filter((item) => isInventoryPackage(item.code)),
-                  }}
-                  existing={existing?.filter((item) => isInventoryPackage(item.packageCode))}
-                  onRemove={() => {
-                    remove(field.name);
-                    onDirty?.();
-                  }}
-                />
-              ))}
-            {options.packages.some(
+            {fields.map((field) => (
+              <PackageRow
+                key={field.key}
+                field={field}
+                grants={assigned}
+                organizationId={organizationId}
+                onNavigate={onNavigate}
+                canReadWarehouses={canReadWarehouses}
+                optionsReady={optionsReady}
+                form={form}
+                options={{
+                  ...options,
+                  packages: inventoryOptions,
+                }}
+                existing={existing}
+                onRemove={() => {
+                  remove(field.name);
+                  onDirty?.();
+                }}
+              />
+            ))}
+            {inventoryOptions.some(
               (option) =>
-                isInventoryPackage(option.code) &&
-                !option.disabled &&
-                !assigned.some((grant) => grant?.packageCode === option.code),
+                !option.disabled && !assigned.some((grant) => grant?.packageCode === option.code),
             ) ? (
               <Button
                 icon={<PlusOutlined />}

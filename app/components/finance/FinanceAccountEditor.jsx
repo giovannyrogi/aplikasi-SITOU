@@ -104,7 +104,7 @@ export default function FinanceAccountEditor({
     <>
       <AppModal
         open
-        title={row ? "Ubah No Akun" : parent ? "Tambah subakun" : "Tambah No Akun"}
+        title={row ? "Ubah akun" : parent ? "Tambah subakun" : "Tambah akun"}
         icon="navigation:master-data"
         size="md"
         disableClose={pending}
@@ -125,7 +125,7 @@ export default function FinanceAccountEditor({
           </>
         }
       >
-        {error && <AppNotice tone="danger" title="No Akun belum tersimpan" description={error} />}
+        {error && <AppNotice tone="danger" title="Akun belum tersimpan" description={error} />}
         <Form
           form={form}
           layout="vertical"
@@ -153,8 +153,8 @@ export default function FinanceAccountEditor({
           >
             <Form.Item
               name="accountNumber"
-              label="No Akun"
-              rules={[{ required: true, whitespace: true, message: "Isi No Akun." }]}
+              label="Nomor akun"
+              rules={[{ required: true, whitespace: true, message: "Isi nomor akun." }]}
             >
               <Input maxLength={50} />
             </Form.Item>

@@ -1,5 +1,7 @@
 # Migration Database SITOU
 
+Migration `096` menjadikan Keuangan satu-satunya sakelar aktivasi untuk Bagan Akun. Jalankan [file SQL](20261214_096_finance_module_activation.sql) dalam satu transaksi setelah 095 dan sebelum merilis kode baru. Konfigurasi lama, paket akun, dan riwayat audit tetap tersimpan.
+
 Migration `095` menambah metadata cakupan, kelompok pilihan paket, dan syarat aktivasi per izin. [File SQL](20261214_095_access_package_catalog.sql) dijalankan dalam satu transaksi setelah 094 dan sebelum merilis kode baru. Grant akun yang sudah tersimpan dipertahankan.
 
 Migration `094` menambah aktivasi No Akun dan katalog **Akses Penuh Keuangan** versi pertama. Terapkan setelah 093 sebelum merilis alur delegasi Keuangan. Organisasi dengan Keuangan aktif memperoleh aktivasi awal No Akun. Paket akun lama tetap tersimpan. Jalankan [file SQL](20261214_094_finance_feature_delegation.sql) dalam satu transaksi.

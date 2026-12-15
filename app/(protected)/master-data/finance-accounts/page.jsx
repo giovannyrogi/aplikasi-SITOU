@@ -12,7 +12,6 @@ export default async function Page() {
         await pool.query(
           `SELECT o.id::text AS value,o.name AS label FROM organizations o
      JOIN organization_modules module ON module.organization_id=o.id AND module.module_code='finance' AND module.is_enabled
-     JOIN organization_modules feature ON feature.organization_id=o.id AND feature.module_code='finance_accounts' AND feature.is_enabled
      WHERE o.is_active ORDER BY o.name,o.id`,
         )
       ).rows

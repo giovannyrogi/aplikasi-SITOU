@@ -348,7 +348,7 @@ export function AccountAccessDetails({ account, onClose }) {
                 <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
                   <CompactInfoChip label="Seluruh organisasi" tone="neutral" />
                   <CompactInfoChip
-                    label={`No Akun · ${FINANCE_ACCESS_PACKAGES.find(({ code }) => code === grant.packageCode)?.level}`}
+                    label={`Bagan Akun · ${FINANCE_ACCESS_PACKAGES.find(({ code }) => code === grant.packageCode)?.level}`}
                     tone="info"
                   />
                 </Box>

@@ -212,7 +212,7 @@ function FinanceAccountsContent({
       : [];
   const columns = [
     {
-      title: "No Akun dan nama",
+      title: "Nomor dan nama akun",
       key: "name",
       render: (_, row) => (
         <Box
@@ -297,7 +297,7 @@ function FinanceAccountsContent({
   return (
     <Stack spacing={{ xs: 2, sm: 3 }}>
       <PageHeader
-        title="No Akun"
+        title="Bagan Akun"
         description="Kelola daftar akun dan hubungan antara akun induk dan subakun."
         action={
           canManage && (
@@ -321,12 +321,12 @@ function FinanceAccountsContent({
       />
       {notice && <AppNotice tone={notice.tone} description={notice.message} />}
       <OperationalFilterSection
-        title="Filter No Akun"
+        title="Filter bagan akun"
         wideColumns={3}
         search={search}
         onSearchChange={setFilter(setSearch)}
         searchLabel="Cari akun"
-        searchPlaceholder="No Akun atau nama"
+        searchPlaceholder="Nomor atau nama akun"
         status={status}
         onStatusChange={setFilter(setStatus)}
         onReset={reset}
@@ -347,7 +347,7 @@ function FinanceAccountsContent({
         ]}
       />
       <DataPanel
-        title="Daftar No Akun"
+        title="Daftar akun"
         description="Buka akun kelompok untuk melihat subakunnya."
         action={organizationId ? <Button onClick={reload}>Muat ulang</Button> : undefined}
       >
@@ -364,8 +364,8 @@ function FinanceAccountsContent({
             organizationId
               ? "Tidak ada akun yang sesuai."
               : hasOrganizations
-                ? "Pilih organisasi untuk melihat daftar No Akun."
-                : "Belum ada organisasi dengan fitur No Akun aktif."
+                ? "Pilih organisasi untuk melihat bagan akun."
+                : "Belum ada organisasi dengan modul Keuangan aktif."
           }
           pagination={{ page: currentPage, pageSize, total: rows.length }}
           onPageChange={(nextPage, nextSize) => {
@@ -395,7 +395,7 @@ function FinanceAccountsContent({
       {removing && (
         <ConfirmDialog
           open
-          title="Hapus No Akun?"
+          title="Hapus akun?"
           description={`${removing.account_number} · ${removing.name}. Akun yang sudah dipakai dapat dinonaktifkan melalui Ubah akun.`}
           onClose={() => setRemoving(null)}
           onConfirm={deleteAccount}

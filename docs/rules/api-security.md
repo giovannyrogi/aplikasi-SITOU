@@ -157,7 +157,7 @@ Kontrol berikut berlaku pada batas klien/API. Aturan khusus OS/perangkat dikelol
 
 ## Role, fitur dan hak akses
 
-- Izin Keuangan mengikuti [kontrak No Akun](../finance-plan.md#no-akun), termasuk aktivasi oleh Admin SITOU dan pemberian izin oleh Admin SITOU atau HRD yang berwenang.
+- Izin Keuangan mengikuti [kontrak Bagan Akun](../finance-plan.md#bagan-akun), termasuk aktivasi oleh Admin SITOU dan pemberian izin oleh Admin SITOU atau HRD yang berwenang.
 
 Sumber aturan aktif untuk bidang ini. Gunakan [indeks](../README.md) untuk memilih section dan kontrak terkait. Path teknis tanpa tautan relatif terhadap root repositori.
 
